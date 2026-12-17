@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sky Drifter — Flight Sim</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #87CEEB; font-family: 'Segoe UI', system-ui, sans-serif; }
+  #hud { position: fixed; top: 0; left: 0; width: 100%; padding: 16px; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6); pointer-events: none; display: flex; justify-content: space-between; }
+  .panel { background: rgba(0,0,0,0.3); backdrop-filter: blur(6px); border-radius: 12px; padding: 12px 18px; min-width: 120px; }
+  .panel .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; }
+  .panel .value { font-size: 26px; font-weight: 700; }
+  #score { text-align: right; }
+  #help { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6); font-size: 13px; background: rgba(0,0,0,0.3);
+    padding: 8px 16px; border-radius: 20px; pointer-events: none; white-space: nowrap; }
+  .overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; background: linear-gradient(160deg, #1e3c72, #2a5298); color: #fff; z-index: 10; }
+  .overlay h1 { font-size: 54px; letter-spacing: 2px; margin-bottom: 8px; }
+  .overlay p { font-size: 16px; opacity: 0.9; margin: 4px 0; max-width: 460px; }
+  .overlay button { margin-top: 28px; padding: 14px 42px; font-size: 18px; font-weight: 700; border: none;
+    border-radius: 30px; cursor: pointer; color: #1e3c72; background: #ffd54f; transition: transform .15s; }
+  .overlay button:hover { transform: scale(1.06); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="panel"><div class="label">Speed</div><div class="value" id="speed">0</div></div>
+  <div class="panel"><div class="label">Altitude</div><div class="value" id="alt">0</div></div>
+  <div class="panel" id="score"><div class="label">Rings</div><div class="value" id="rings">0</div></div>
+</div>
+<div id="help">W/S pitch · A/D roll · ←/→ yaw · Shift throttle up · Ctrl throttle down · Fly through the gold rings!</div>
+<div id="start" class="overlay">
+  <h1>SKY DRIFTER</h1>
+  <p>A relaxing flight simulator. Soar over the hills, chase the floating rings, and don't crash!</p>
+  <p>Fly. Drift. Chase the rings if you like — the sky goes on forever.</p>
+  <button id="go">Take Off ✈</button>
+</div>
+<div id="end" class="overlay hidden">
+  <h1 id="endTitle">Nice Flying!</h1>
+  <p id="endMsg"></p>
+  <button id="again">Fly Again</button>
+</div>
+
+<!-- Load THREE + addons once, expose on window.Game so plain-script modules can use them -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { Sky } from 'three/addons/objects/Sky.js';
+  import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+  import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+  import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+  import { Water } from 'three/addons/objects/Water.js';
+
+  window.GameDeps = { THREE, Sky, EffectComposer, RenderPass, UnrealBloomPass, Water };
+
+  // Load plain-script modules in order, THEN boot.
+  const files = [
+    'js/00-core.js',
+    'js/05-wind.js',
+    'js/10-lighting.js',
+    'js/11-sky.js',
+    'js/12-mood.js', 
+    'js/13-sundrift.js',
+    'js/14-vignette.js',
+    'js/15-colorbleed.js', 
+    'js/16-haze.js',
+    'js/17-colorgrade.js', 
+    'js/18-hazelayers.js', 
+    'js/20-terrain.js',
+    'js/21-scatter-infinite.js',
+    'js/30-plane.js',
+    'js/40-flight.js',
+    'js/50-rings.js',
+    'js/60-camera.js',
+    // 'js/61-camerafloat.js',  
+    'js/70-hud.js',
+    "js/15-pause.js",
+    // --- add new modules below ---
+    'js/80-bloom.js',
+    'js/81-water.js',
+    'js/82-particles.js',
+    // 'js/83-audio.js',
+    'js/90-clouds.js',
+    'js/91-godrays.js',
+    'js/92-birds.js',
+    'js/93-motes.js',
+    // 'js/94-mountains.js',
+    'js/95-lensflare.js',
+  ];
+  (async () => {
+    for (const src of files) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = src; s.onload = res; s.onerror = () => rej(new Error('Failed: ' + src));
+        document.body.appendChild(s);
+      });
+    }
+    window.Game.boot();   // all modules registered → start engine
+  })();
+</script>
+</body>
+</html>
